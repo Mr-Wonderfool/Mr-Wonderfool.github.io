@@ -1,7 +1,7 @@
 # Each entry shows exactly ONE media item in the left column:
 #   video: <mp4 path>   (+ optional poster / video_overlay)   — autoplays muted & looped
 #   image: <image path>                                      — static teaser
-# Author flags: equal → "*", corresponding → "†". Override the "†" meaning with dagger_note.
+# Author flags: equal → "*", corresponding → "†" (markers only; no footnote line is shown).
 
 - id: quadarm-vla
   year: 2026
@@ -15,7 +15,6 @@
     - name: Lei Zhao
     - name: Jiawei He
       corresponding: true
-  dagger_note: Project lead
   venue: "arXiv preprint (2026)"
   video: images/papers/quadarm-vla.mp4
   poster: images/papers/quadarm-vla-poster.jpg

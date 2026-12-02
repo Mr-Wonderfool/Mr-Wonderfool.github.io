@@ -203,92 +203,60 @@ p.name {
   border-bottom-color: $link;
 }
 
-/* --- News boxes (gshi.me-style rounded callouts) --- */
+/* --- News: raised cards with a coloured accent bar and date badge --- */
 
 .news-box {
+  --news-accent: #{$news-neutral-border};
+  --news-tint: #{$news-neutral-bg};
   display: flex;
   align-items: stretch;
-  margin-bottom: 10px;
-  border: 1px solid transparent;
-  border-radius: 8px;
+  margin-bottom: 12px;
+  background: $surface;
+  border: 1px solid $rule;
+  border-radius: 10px;
   overflow: hidden;
+  box-shadow: $media-shadow;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.news-box:hover {
+  box-shadow: $media-shadow-hover;
+  transform: translateY(-1px);
 }
 
 .news-box-accent {
   flex: 0 0 5px;
+  background: var(--news-accent);
 }
 
 .news-box-body {
   flex: 1 1 auto;
-  padding: 12px 16px;
-  color: $text;
   min-width: 0;
-}
-
-.news-box--green {
-  border-color: #c8e6d0;
-
-  .news-box-accent {
-    background: $news-green-border;
-  }
-
-  .news-box-body {
-    background: $news-green-bg;
-  }
-}
-
-.news-box--blue {
-  border-color: #c5d9f7;
-
-  .news-box-accent {
-    background: $news-blue-border;
-  }
-
-  .news-box-body {
-    background: $news-blue-bg;
-  }
-}
-
-.news-box--amber {
-  border-color: #f5e6b8;
-
-  .news-box-accent {
-    background: $news-amber-border;
-  }
-
-  .news-box-body {
-    background: $news-amber-bg;
-  }
-}
-
-.news-box--rose {
-  border-color: #f5c4bf;
-
-  .news-box-accent {
-    background: #c0392b;
-  }
-
-  .news-box-body {
-    background: #fce8e6;
-  }
-}
-
-.news-box--neutral {
-  border-color: $rule;
-
-  .news-box-accent {
-    background: $news-neutral-border;
-  }
-
-  .news-box-body {
-    background: $news-neutral-bg;
-  }
+  padding: 13px 18px;
+  color: $text;
+  background: linear-gradient(90deg, var(--news-tint) 0, $surface 220px);
 }
 
 .news-date {
+  display: inline-block;
+  margin-right: 10px;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--news-tint);
+  border: 1px solid var(--news-accent);
+  color: var(--news-accent);
+  font-size: 0.8rem;
   font-weight: 700;
-  margin-right: 6px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  vertical-align: 1px;
 }
+
+.news-box--green   { --news-accent: #{$news-green-border}; --news-tint: #{$news-green-bg}; }
+.news-box--blue    { --news-accent: #{$news-blue-border};  --news-tint: #{$news-blue-bg}; }
+.news-box--amber   { --news-accent: #{$news-amber-border}; --news-tint: #{$news-amber-bg}; }
+.news-box--rose    { --news-accent: #c0392b;               --news-tint: #fce8e6; }
+.news-box--neutral { --news-accent: #{$news-neutral-border}; --news-tint: #{$news-neutral-bg}; }
 
 /* --- Publications (LeCAR-style: one media item per paper, text centered beside it) --- */
 
@@ -461,12 +429,6 @@ p.name {
   font-size: 0.96rem;
 }
 
-.pub-authors-note {
-  color: $muted;
-  margin: 0 0 3px;
-  font-size: 0.82rem;
-}
-
 .author-flag {
   font-size: 0.75em;
   line-height: 0;
@@ -522,18 +484,6 @@ p.name {
   font-weight: 700;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ov-title,
-  .ov-label,
-  .pub-media {
-    transition: none;
-  }
-
-  .pub:hover .pub-media {
-    transform: none;
-  }
-}
-
 .year-heading {
   font-family: 'Newsreader', Georgia, serif;
   font-size: 1.15rem;
@@ -551,9 +501,9 @@ p.name {
 
 .timeline-item {
   display: grid;
-  grid-template-columns: 52px 1fr;
-  gap: 14px 16px;
-  padding-bottom: 22px;
+  grid-template-columns: 64px 1fr;
+  gap: 14px 20px;
+  padding-bottom: 26px;
   position: relative;
 }
 
@@ -564,10 +514,11 @@ p.name {
 .timeline-item:not(:last-child) .timeline-marker::after {
   content: "";
   position: absolute;
-  left: 25px;
-  top: 52px;
-  bottom: -22px;
+  left: 31px;
+  top: 72px;
+  bottom: -18px;
   width: 2px;
+  border-radius: 1px;
   background: $rule;
 }
 
@@ -576,33 +527,39 @@ p.name {
 }
 
 .timeline-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 6px;
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
   border: 1px solid $rule;
   background: $surface;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  box-shadow: 0 1px 2px rgba(33, 32, 29, 0.06);
+  box-shadow: $media-shadow;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.timeline-item:hover .timeline-icon {
+  box-shadow: $media-shadow-hover;
+  transform: translateY(-1px);
 }
 
 .timeline-icon img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  padding: 4px;
+  padding: 8px;
 }
 
 .timeline-icon i {
   color: $muted;
-  font-size: 18px;
+  font-size: 24px;
 }
 
 .timeline-body {
   min-width: 0;
-  padding-top: 2px;
+  padding-top: 4px;
 }
 
 .timeline-head {
@@ -676,7 +633,7 @@ a.timeline-institution:hover {
 
 .timeline-item--current .timeline-icon {
   border-color: $news-blue-border;
-  box-shadow: 0 0 0 1px rgba(26, 86, 160, 0.12);
+  box-shadow: 0 0 0 3px rgba(26, 86, 160, 0.12), $media-shadow;
 }
 
 .experience-item {
@@ -754,6 +711,26 @@ a.timeline-institution:hover {
     margin: 0 auto;
   }
 
+  .timeline-item {
+    grid-template-columns: 52px 1fr;
+    gap: 12px 14px;
+  }
+
+  .timeline-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+  }
+
+  .timeline-icon img {
+    padding: 6px;
+  }
+
+  .timeline-item:not(:last-child) .timeline-marker::after {
+    left: 25px;
+    top: 60px;
+  }
+
   .timeline-head {
     flex-direction: column;
     gap: 4px;
@@ -761,5 +738,21 @@ a.timeline-institution:hover {
 
   .timeline-period {
     white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-title,
+  .ov-label,
+  .pub-media,
+  .news-box,
+  .timeline-icon {
+    transition: none;
+  }
+
+  .pub:hover .pub-media,
+  .news-box:hover,
+  .timeline-item:hover .timeline-icon {
+    transform: none;
   }
 }
