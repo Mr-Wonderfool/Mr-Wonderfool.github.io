@@ -11,9 +11,12 @@ $rule: #e6e2dc;
 $rule-strong: #c4b5a0;
 $link: #b5651d;
 $link-hover: #8b2e2e;
-$highlight: #fbe6cf;
 $shadow: 0 1px 2px rgba(28, 27, 26, 0.04), 0 6px 24px rgba(28, 27, 26, 0.05);
 $page-width: 980px;
+$media-shadow: 0 1px 2px rgba(28, 27, 26, 0.06), 0 4px 14px rgba(28, 27, 26, 0.08);
+$media-shadow-hover: 0 2px 4px rgba(28, 27, 26, 0.08), 0 10px 26px rgba(28, 27, 26, 0.12);
+$video-bg: #15191b;
+$overlay-font: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', Arial, sans-serif;
 
 $news-green-bg: #e6f4ea;
 $news-green-border: #2e7d4f;
@@ -153,11 +156,6 @@ p.name {
   color: $text;
 }
 
-.section-intro {
-  color: $muted;
-  font-size: 0.96rem;
-}
-
 .page-wrap {
   width: 100%;
   max-width: $page-width;
@@ -203,10 +201,6 @@ p.name {
   color: $link;
   background: $surface;
   border-bottom-color: $link;
-}
-
-span.highlight {
-  background-color: $highlight;
 }
 
 /* --- News boxes (gshi.me-style rounded callouts) --- */
@@ -296,7 +290,7 @@ span.highlight {
   margin-right: 6px;
 }
 
-/* --- Publications (LeCAR-style) --- */
+/* --- Publications (LeCAR-style: one media item per paper, text centered beside it) --- */
 
 .pub-list {
   margin-top: 4px;
@@ -304,10 +298,10 @@ span.highlight {
 
 .pub {
   display: grid;
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: minmax(220px, 300px) 1fr;
   gap: 16px 28px;
-  align-items: start;
-  padding: 20px 0;
+  align-items: center;
+  padding: 24px 0;
   border-bottom: 1px solid $rule;
 }
 
@@ -315,26 +309,149 @@ span.highlight {
   border-bottom: none;
 }
 
+/* Media sits in a raised card: white figures read as an intentional panel instead of
+   a pale rectangle on the warm page, and videos get a dark letterbox frame. */
 .pub-media {
   line-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: $surface;
+  border: 1px solid $rule;
+  box-shadow: $media-shadow;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
-.pub-media img,
-.pub-media .pub-demo {
-  width: 100%;
-  border-radius: 8px;
-  border: 1px solid $rule;
-  display: block;
+.pub:hover .pub-media {
+  box-shadow: $media-shadow-hover;
+  transform: translateY(-1px);
 }
+
+.pub-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 10px;
+}
+
+/* --- Autoplaying video with optional timeline-synced text overlay --- */
+
+.pub-video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: $video-bg;
+  color: #fff;
+  container-type: inline-size;
+}
+
+.pub-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ov-title,
+.ov-label {
+  position: absolute;
+  pointer-events: none;
+  font-family: $overlay-font;
+  line-height: 1.12;
+  transition: opacity 0.45s ease;
+}
+
+.ov-title {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6%;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.22);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+}
+
+.ov-title strong {
+  font-size: clamp(22px, 11cqw, 44px);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.ov-title span {
+  max-width: 92%;
+  margin-top: 0.55em;
+  font-size: clamp(11px, 4.3cqw, 18px);
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.ov-label {
+  width: 50%;
+  padding: 0 4%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-size: clamp(12px, 5.2cqw, 22px);
+  font-weight: 600;
+  /* Watermark-style: faint enough that the footage stays visible underneath. */
+  color: rgba(255, 255, 255, 0.5);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+}
+
+.ov-tl { left: 0;   top: 25%; }
+.ov-tr { left: 50%; top: 25%; }
+.ov-bl { left: 0;   top: 75%; }
+.ov-br { left: 50%; top: 75%; }
+
+.pub-video[data-phase="shrinking"] .ov-title,
+.pub-video[data-phase="grid"] .ov-title {
+  opacity: 0;
+}
+
+.pub-video[data-phase="shrinking"] .ov-label:not(.ov-late),
+.pub-video[data-phase="grid"] .ov-label {
+  opacity: 1;
+}
+
+.pub-video-toggle {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.pub-video:hover .pub-video-toggle,
+.pub-video-toggle:focus-visible,
+.pub-video.is-paused .pub-video-toggle {
+  opacity: 1;
+}
+
+.pub-video-toggle:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* --- Text column --- */
 
 .pub-title {
   font-family: 'Newsreader', Georgia, serif;
   font-weight: 700;
-  font-size: 1.05rem;
-  line-height: 1.35;
+  font-size: 1.1rem;
+  line-height: 1.38;
   margin: 0 0 5px;
 }
 
@@ -371,36 +488,50 @@ span.highlight {
 .pub-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: 8px 0 0;
+  gap: 4px 18px;
+  margin: 7px 0 0;
+  font-size: 0.93rem;
 }
 
 .pub-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
   white-space: nowrap;
-  font-size: 0.9rem;
 }
 
 .pub-links a i {
-  font-size: 0.92em;
-  opacity: 0.85;
+  margin-right: 4px;
+  font-size: 0.88em;
 }
 
 .tldr {
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   color: $ink-soft;
   background: $bg-alt;
   border-left: 3px solid $rule-strong;
-  border-radius: 6px;
+  border-radius: 0 6px 6px 0;
   padding: 8px 13px;
   margin: 11px 0 0;
+}
+
+.tldr i {
+  color: $muted;
+  margin-right: 2px;
 }
 
 .tldr-label {
   color: $muted;
   font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-title,
+  .ov-label,
+  .pub-media {
+    transition: none;
+  }
+
+  .pub:hover .pub-media {
+    transform: none;
+  }
 }
 
 .year-heading {
@@ -618,7 +749,9 @@ a.timeline-institution:hover {
   }
 
   .pub-media {
-    max-width: 280px;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
   }
 
   .timeline-head {

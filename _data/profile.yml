@@ -29,9 +29,15 @@ internships:
     icon: images/institutions/baai-emblem.svg
     url: https://www.baai.ac.cn/
     bullets:
-      - Trained a whole-body RL policy on a Unitree Go2 with an ARX X5 arm for coordinated loco-manipulation.
-      - Built a structured controller through the arm-mount degrees of freedom, cutting end-effector tracking error by 90% and exposing a low-dimensional interface for VLA.
-      - Fine-tuned π0.5 on VR teleoperation data into QuadArm-VLA, mapping vision and language to that interface on hardware.
+      - >-
+        Trained a whole-body RL controller for a Unitree Go2 with an ARX X5 arm that discovers
+        arm-body coordination, cutting end-effector position/orientation errors by 70%/81% over the baseline.
+      - >-
+        Re-expressed this coordination in a decoupled controller with a structured action interface
+        (arm joints, arm-mount roll/pitch, base velocity), enlarging the reachable workspace by 22%.
+      - >-
+        Built a VR teleoperation pipeline and fine-tuned π0.5 to predict this interface from vision and
+        language; a single multi-task policy reaches 91% average task progress across five real-world tasks.
 
   - institution: NIO Inc.
     subtitle: Multimodal Agent Group · Autonomous Driving Division

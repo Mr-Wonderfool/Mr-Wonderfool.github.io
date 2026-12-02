@@ -31,5 +31,67 @@
     <a href="https://github.com/leonidk/leonidk.github.io">leonidk</a> and
     <a href="https://www.gshi.me/">Guanya Shi</a>.
   </footer>
+  <script>
+    // Publication videos: play only while on screen, honour reduced-motion, and drive
+    // the text overlay from media time so buffering, seeking and looping stay in sync.
+    (function () {
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.querySelectorAll('.pub-video').forEach(function (box) {
+        var video = box.querySelector('video');
+        var toggle = box.querySelector('.pub-video-toggle');
+        var icon = toggle.querySelector('i');
+        var wantsPlay = !reduceMotion;
+        var visible = false;
+        var introEnd = parseFloat(box.dataset.introEnd);
+        var gridStart = parseFloat(box.dataset.gridStart);
+        var hasOverlay = !isNaN(introEnd) && !isNaN(gridStart);
+
+        if (reduceMotion) video.removeAttribute('autoplay');
+
+        function setPhase(t) {
+          if (!hasOverlay) return;
+          var phase = t < introEnd ? 'intro' : t < gridStart ? 'shrinking' : 'grid';
+          if (box.dataset.phase !== phase) box.dataset.phase = phase;
+        }
+        function sync() {
+          if (wantsPlay && visible && !document.hidden) {
+            var p = video.play();
+            if (p && p.catch) p.catch(function () {});
+          } else {
+            video.pause();
+          }
+        }
+        function render() {
+          var paused = video.paused;
+          box.classList.toggle('is-paused', paused);
+          icon.className = paused ? 'fa-solid fa-play' : 'fa-solid fa-pause';
+          toggle.setAttribute('aria-label', paused ? 'Play video' : 'Pause video');
+        }
+
+        toggle.addEventListener('click', function () { wantsPlay = video.paused; sync(); });
+        video.addEventListener('play', render);
+        video.addEventListener('pause', render);
+        if (hasOverlay) {
+          video.addEventListener('timeupdate', function () { setPhase(video.currentTime); });
+          video.addEventListener('seeked', function () { setPhase(video.currentTime); });
+          if ('requestVideoFrameCallback' in video) {
+            var onFrame = function (_, meta) { setPhase(meta.mediaTime); video.requestVideoFrameCallback(onFrame); };
+            video.requestVideoFrameCallback(onFrame);
+          }
+        }
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver(function (entries) {
+            visible = entries[0].isIntersecting;
+            sync();
+          }, { threshold: 0.15 }).observe(box);
+        } else {
+          visible = true;
+          sync();
+        }
+        document.addEventListener('visibilitychange', sync);
+        render();
+      });
+    })();
+  </script>
 </body>
 </html>

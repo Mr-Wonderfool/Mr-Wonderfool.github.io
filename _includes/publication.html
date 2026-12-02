@@ -1,27 +1,42 @@
-<div class="pub">
-  {% if pub.image %}
+<article class="pub" id="{{ pub.id }}">
+  {% if pub.video or pub.image %}
   <div class="pub-media">
-    <img src="{{ pub.image | relative_url }}" alt="{{ pub.title | escape }} overview">
-    {% if pub.demo_gif %}
-    <img class="pub-demo" src="{{ pub.demo_gif | relative_url }}" alt="{{ pub.title | escape }} demonstration">
+    {% if pub.video %}
+    {% assign ov = pub.video_overlay %}
+    <div class="pub-video{% if ov %} has-overlay{% endif %}"{% if ov %} data-intro-end="{{ ov.intro_end }}" data-grid-start="{{ ov.grid_start }}" data-phase="intro"{% endif %}>
+      <video autoplay muted loop playsinline preload="metadata"
+             {% if pub.poster %}poster="{{ pub.poster | relative_url }}"{% endif %}
+             aria-label="{{ pub.title | split: ':' | first | escape }} demonstration video">
+        <source src="{{ pub.video | relative_url }}" type="video/mp4">
+      </video>
+      {% if ov %}
+      <div class="ov-title" aria-hidden="true">
+        <strong>{{ ov.title }}</strong>
+        {% if ov.subtitle %}<span>{{ ov.subtitle }}</span>{% endif %}
+      </div>
+      {% for label in ov.labels %}
+      <span class="ov-label ov-{{ label.pos }}{% if label.after_shrink %} ov-late{% endif %}" aria-hidden="true">{{ label.text }}</span>
+      {% endfor %}
+      {% endif %}
+      <button class="pub-video-toggle" type="button" aria-label="Pause video"><i class="fa-solid fa-pause" aria-hidden="true"></i></button>
+    </div>
+    {% else %}
+    <img src="{{ pub.image | relative_url }}" alt="{{ pub.title | escape }} overview" loading="lazy">
     {% endif %}
   </div>
   {% endif %}
   <div class="pub-body">
     <p class="pub-title">{{ pub.title }}</p>
     <p class="pub-authors">
-      {% for author in pub.authors %}
-      {% if author.name == site.name %}
-      <strong>{{ author.name }}</strong>
-      {% else %}
-      {{ author.name }}
-      {% endif %}
-      {% if author.corresponding %}<sup class="author-flag">†</sup>{% endif %}{% unless forloop.last %}, {% endunless %}
-      {% endfor %}
+      {% for author in pub.authors %}{% if author.name == site.name %}<strong>{{ author.name }}</strong>{% else %}{{ author.name }}{% endif %}{% if author.equal %}<sup class="author-flag">*</sup>{% endif %}{% if author.corresponding %}<sup class="author-flag">†</sup>{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}
     </p>
-    {% assign has_corresponding = pub.authors | where_exp: "author", "author.corresponding" | size %}
-    {% if has_corresponding > 0 %}
-    <p class="pub-authors-note"><sup>†</sup> Corresponding author{% if has_corresponding > 1 %}s{% endif %}.</p>
+    {% assign n_equal = pub.authors | where_exp: "author", "author.equal" | size %}
+    {% assign n_dagger = pub.authors | where_exp: "author", "author.corresponding" | size %}
+    {% if n_equal > 0 or n_dagger > 0 %}
+    <p class="pub-authors-note">
+      {% if n_equal > 0 %}<sup>*</sup> Equal contribution.{% endif %}
+      {% if n_dagger > 0 %}<sup>†</sup> {% if pub.dagger_note %}{{ pub.dagger_note }}{% else %}Corresponding author{% if n_dagger > 1 %}s{% endif %}{% endif %}.{% endif %}
+    </p>
     {% endif %}
     <p class="pub-venue"><em>{{ pub.venue }}</em></p>
     {% if pub.awards %}
@@ -32,28 +47,24 @@
     {% if pub.links %}
     <p class="pub-links">
       {% for link in pub.links %}
-      <a href="{% if link.url contains '://' %}{{ link.url }}{% else %}{{ link.url | relative_url }}{% endif %}">
+      {% if link.url contains '://' %}
+      <a href="{{ link.url }}" target="_blank" rel="noopener">
+      {% else %}
+      <a href="{{ link.url | relative_url }}" target="_blank" rel="noopener">
+      {% endif %}
         {% case link.label %}
-        {% when 'paper' %}
-        <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
-        {% when 'video' %}
-        <i class="fa-brands fa-youtube" aria-hidden="true"></i>
-        {% when 'code' %}
-        <i class="fa-brands fa-github" aria-hidden="true"></i>
-        {% when 'poster' %}
-        <i class="fa-solid fa-image" aria-hidden="true"></i>
-        {% when 'website' %}
-        <i class="fa-solid fa-globe" aria-hidden="true"></i>
-        {% else %}
-        <i class="fa-solid fa-link" aria-hidden="true"></i>
-        {% endcase %}
-        {{ link.label }}
-      </a>
+        {% when 'paper' %}<i class="fa-regular fa-file" aria-hidden="true"></i>
+        {% when 'website' %}<i class="fa-solid fa-globe" aria-hidden="true"></i>
+        {% when 'video' %}<i class="fa-brands fa-youtube" aria-hidden="true"></i>
+        {% when 'code' %}<i class="fa-solid fa-code" aria-hidden="true"></i>
+        {% when 'poster' %}<i class="fa-regular fa-image" aria-hidden="true"></i>
+        {% else %}<i class="fa-solid fa-link" aria-hidden="true"></i>
+        {% endcase %}{{ link.label }}</a>
       {% endfor %}
     </p>
     {% endif %}
     {% if pub.tldr %}
-    <p class="tldr"><span class="tldr-label">TL;DR:</span> {{ pub.tldr }}</p>
+    <p class="tldr"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i> <span class="tldr-label">TL;DR:</span> {{ pub.tldr }}</p>
     {% endif %}
   </div>
-</div>
+</article>
