@@ -2,6 +2,7 @@
 #   video: <mp4 path>   (+ optional poster / video_overlay)   — autoplays muted & looped
 #   image: <image path>                                      — static teaser
 # Author flags: equal → "*", corresponding → "†" (markers only; no footnote line is shown).
+# Your name is bolded automatically if it matches an entry in `author_names` (_config.yml).
 
 - id: quadarm-vla
   year: 2026

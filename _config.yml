@@ -15,6 +15,12 @@ avatar: images/avatar.jpg
 repository: Mr-Wonderfool/mr-wonderfool.github.io
 cv: pdfs/cv.pdf
 
+# Any publication author whose name matches one of these is shown in bold.
+author_names:
+  - Zhiming Xu
+  - Zhiming (Michael) Xu
+  - Michael Xu
+
 # Social / footer links (leave blank to hide)
 footer-links:
   email: mx3@andrew.cmu.edu
